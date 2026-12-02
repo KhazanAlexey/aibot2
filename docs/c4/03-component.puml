@@ -6,35 +6,53 @@ title Backend-приложение: Components (C4, уровень 3)
 LAYOUT_TOP_DOWN()
 
 System_Ext(telegram, "Telegram", "Мессенджер и Bot API")
+System_Ext(weatherApi, "WeatherAPI.com", "Текущая погода по названию города")
+System_Ext(frankfurter, "Frankfurter", "Курсы валют")
 
 Container_Boundary(backend, "Backend-приложение") {
     Component(entryPoint, "Точка входа", "index.mjs, @hono/node-server", "Запускает HTTP-сервер и регистрирует вебхук")
 
     Boundary(presentationLayer, "presentation", "слой") {
         Component(httpApp, "httpApp", "Hono", "Монтирует роутеры, обрабатывает 404 и 500")
-        Component(webhookRouter, "telegramWebhookRouter", "Hono-роутер", "Проверяет секрет, извлекает chatId и text")
+        Component(webhookRouter, "telegramWebhookRouter", "Hono-роутер", "Проверяет секрет, разбирает команду и выбирает use case")
     }
 
     Boundary(applicationLayer, "application", "слой") {
-        Component(echoUseCase, "echoMessageUseCase", "JS-объект", "Ждёт 5 секунд и формирует эхо-ответ")
+        Component(startUseCase, "startCommandUseCase", "JS-объект", "Приветствие и список команд")
+        Component(unknownUseCase, "unknownCommandUseCase", "JS-объект", "Подсказка в ответ на неизвестный ввод")
+        Component(weatherUseCase, "weatherCommandUseCase", "JS-объект", "Проверяет город и формирует текст о погоде")
+        Component(convertUseCase, "convertCommandUseCase", "JS-объект", "Проверяет сумму и валюту, считает сумму в USD")
     }
 
     Boundary(adaptersLayer, "adapters", "слой") {
         Component(apiClient, "telegramApiClient", "JS-объект, fetch", "Вызывает Bot API, бросает Error при ok: false")
+        Component(weatherClient, "weatherApiClient", "JS-объект, fetch", "Получает погоду, null — если город не найден")
+        Component(frankfurterClient, "frankfurterApiClient", "JS-объект, fetch", "Получает курс, null — если валюта неизвестна")
     }
 }
 
-' config.mjs (TELEGRAM_TOKEN, WEBHOOK_SECRET) не показан: это общий модуль
-' констант, его импортируют index.mjs, telegramWebhookRouter и telegramApiClient.
+' config.mjs (TELEGRAM_TOKEN, WEBHOOK_SECRET, WEATHER_API_KEY и др.) не показан: это общий модуль
+' констант, его импортируют index.mjs, telegramWebhookRouter, telegramApiClient и weatherApiClient.
 ' telegramApiClient.getUpdates() объявлен, но нигде не вызывается.
 
 Rel(telegram, httpApp, "POST /telegram/webhook", "JSON, HTTPS")
 Rel(entryPoint, httpApp, "Передаёт httpApp.fetch в serve()")
 Rel(entryPoint, apiClient, "setWebhook(url, secretToken)")
 Rel(httpApp, webhookRouter, "Маршрутизирует запросы /telegram")
-Rel(webhookRouter, echoUseCase, "execute: chatId, text")
-Rel(echoUseCase, apiClient, "sendMessage(chatId, text)")
+Rel(webhookRouter, startUseCase, "/start")
+Rel(webhookRouter, unknownUseCase, "Любой другой ввод")
+Rel(webhookRouter, weatherUseCase, "/weather")
+Rel(webhookRouter, convertUseCase, "/convert")
+Rel(unknownUseCase, startUseCase, "Берёт список команд")
+Rel(startUseCase, apiClient, "sendMessage")
+Rel(unknownUseCase, apiClient, "sendMessage")
+Rel(weatherUseCase, apiClient, "sendMessage")
+Rel(convertUseCase, apiClient, "sendMessage")
+Rel(weatherUseCase, weatherClient, "getCurrentWeather(city)")
+Rel(convertUseCase, frankfurterClient, "getRate(from, to)")
 Rel(apiClient, telegram, "setWebhook, sendMessage", "JSON, HTTPS")
+Rel(weatherClient, weatherApi, "GET /v1/current.json", "JSON, HTTPS")
+Rel(frankfurterClient, frankfurter, "GET /v2/rate/{from}/{to}", "JSON, HTTPS")
 
 SHOW_LEGEND()
 @enduml

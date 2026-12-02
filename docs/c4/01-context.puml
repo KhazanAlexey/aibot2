@@ -1,17 +1,21 @@
 @startuml 01-context
 !include <C4/C4_Context>
 
-title Echo-бот: System Context (C4, уровень 1)
+title Бот погоды и валют: System Context (C4, уровень 1)
 
 LAYOUT_TOP_DOWN()
 
-Person(user, "Пользователь Telegram", "Пишет боту текстовые сообщения")
-System(bot, "Echo-бот", "Повторяет присланный текст с префиксом «I repeat after you:»")
+Person(user, "Пользователь Telegram", "Отправляет боту команды /start, /weather и /convert")
+System(bot, "Бот погоды и валют", "Показывает текущую погоду в городе и переводит суммы в доллары США")
 System_Ext(telegram, "Telegram", "Мессенджер и Bot API: доставляет сообщения между пользователем и ботом")
+System_Ext(weatherApi, "WeatherAPI.com", "Текущая погода по названию города")
+System_Ext(frankfurter, "Frankfurter", "Курсы валют")
 
 Rel(user, telegram, "Пишет боту и читает ответы")
 Rel(telegram, bot, "Передаёт новые сообщения", "Webhook, HTTPS")
 Rel(bot, telegram, "Регистрирует вебхук, отправляет ответы", "Bot API, HTTPS")
+Rel(bot, weatherApi, "Запрашивает текущую погоду", "JSON, HTTPS")
+Rel(bot, frankfurter, "Запрашивает курс валюты к USD", "JSON, HTTPS")
 
 SHOW_LEGEND()
 @enduml
