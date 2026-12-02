@@ -24,7 +24,7 @@ Container_Boundary(backend, "Backend-приложение") {
     }
 }
 
-' ../token.mjs (TELEGRAM_TOKEN, WEBHOOK_SECRET) не показан: это общий модуль
+' config.mjs (TELEGRAM_TOKEN, WEBHOOK_SECRET) не показан: это общий модуль
 ' констант, его импортируют index.mjs, telegramWebhookRouter и telegramApiClient.
 ' telegramApiClient.getUpdates() объявлен, но нигде не вызывается.
 

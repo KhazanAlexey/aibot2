@@ -15,7 +15,7 @@ Deployment_Node(cloudflareCloud, "Cloudflare", "Инфраструктура Clo
 
 Deployment_Node(devMachine, "Машина разработчика", "Локальный компьютер") {
     Deployment_Node(cloudflaredProcess, "Процесс cloudflared", "npm run tunnel")
-    Deployment_Node(nodeProcess, "Процесс Node.js 20+", "npm start, переменные из ../.env") {
+    Deployment_Node(nodeProcess, "Процесс Node.js 20+", "npm start, переменные из .env") {
         Container(backend, "Backend-приложение", "Hono, @hono/node-server", "Слушает PORT, по умолчанию 3000")
     }
 }

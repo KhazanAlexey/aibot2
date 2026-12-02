@@ -5,9 +5,9 @@
   "type": "module",
   "main": "index.mjs",
   "scripts": {
-    "start": "node --env-file=../.env index.mjs",
-    "dev": "node --env-file=../.env --watch index.mjs",
-    "debug": "node --env-file=../.env --watch --inspect index.mjs",
+    "start": "node --env-file=.env index.mjs",
+    "dev": "node --env-file=.env --watch index.mjs",
+    "debug": "node --env-file=.env --watch --inspect index.mjs",
     "tunnel": "cloudflared tunnel --protocol http2 --url http://127.0.0.1:3000"
   },
   "engines": {

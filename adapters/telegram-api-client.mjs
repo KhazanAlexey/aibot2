@@ -1,4 +1,4 @@
-import {TELEGRAM_TOKEN, WEBHOOK_SECRET} from "../../token.mjs";
+import {TELEGRAM_TOKEN, WEBHOOK_SECRET} from "../config.mjs";
 
 // ADAPTER — HTTP-доступ к Telegram Bot API
 export const telegramApiClient = {

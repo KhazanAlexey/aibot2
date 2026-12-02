@@ -2,7 +2,7 @@
 
 Telegram echo-бот на Node.js (ES-модули `.mjs`, без зависимостей). Получает апдейты через long polling `getUpdates` и отвечает на текстовые сообщения.
 
-Запуск: `node --env-file=../.env index.mjs`. Токен хранится в корневом `.env`, который не коммитится; список переменных находится в `../.env.example`.
+Запуск: `node --env-file=.env index.mjs`. Токен хранится в `.env` в корне проекта, который не коммитится; список переменных находится в `.env.example`.
 
 ## Архитектура: трёхслойная (упрощённая)
 
@@ -10,6 +10,7 @@ Telegram echo-бот на Node.js (ES-модули `.mjs`, без зависим
 
 ```
 index.mjs                                  — точка входа: запуск HTTP-сервера и регистрация вебхука
+config.mjs                                 — переменные окружения: чтение и проверка, общий модуль для всех слоёв
 presentation/http-app.mjs                  — Presentation (приложение Hono, монтирует роутеры)
 presentation/telegram-webhook-router.mjs   — Presentation (Hono-роутер вебхука Telegram)
 application/echo-message-use-case.mjs      — Application
